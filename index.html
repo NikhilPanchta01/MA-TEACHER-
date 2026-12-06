@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MA Teacher Chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5fa;--pn:#fff;--ink:#162038;--mu:#5d6b86;--ac:#0b6e6e;--ac2:#e8f3f3;--bd:#d9e0ec;--us:#162a5c;--ut:#fff}
+[data-theme=dark]{--bg:#0d1320;--pn:#151d2e;--ink:#e6ebf5;--mu:#93a0b8;--ac:#4cc3bd;--ac2:#13302f;--bd:#26324a;--us:#2b4a9a;--ut:#fff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:16px/1.7 'Noto Sans Devanagari','Nirmala UI','Mangal','Segoe UI',sans-serif;background:var(--bg);color:var(--ink);display:flex}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--bd);background:var(--pn);border-radius:10px;padding:6px 12px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+#side{position:fixed;inset:0 25% 0 0;max-width:340px;background:var(--pn);border-right:1px solid var(--bd);z-index:20;display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .2s;padding:10px;gap:8px}
+#side.open{transform:none}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%}
+header{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--pn);border-bottom:1px solid var(--bd)}
+header h1{flex:1;font-size:16px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#msgs{flex:1;overflow-y:auto;padding:14px 10px;display:flex;flex-direction:column;gap:12px}
+.b{max-width:760px;width:100%;margin:0 auto;padding:10px 14px;border-radius:14px;overflow-wrap:anywhere}
+.u{background:var(--us);color:var(--ut);width:auto;max-width:85%;margin-right:0;margin-left:auto}
+.a{background:var(--pn);border:1px solid var(--bd)}
+.a h3,.a h4{margin:14px 0 4px;color:var(--ac);font-size:17px}
+.a p{margin:6px 0}.a ul{margin:6px 0;padding-left:20px}
+.tw{overflow-x:auto}table{border-collapse:collapse;font-size:14px;min-width:100%}
+th,td{border:1px solid var(--bd);padding:4px 8px;text-align:left}th{background:var(--ac2)}
+details.src{margin-top:12px;border-top:1px dashed var(--bd);padding-top:6px;font-size:14px;color:var(--mu)}
+details.src a{color:var(--ac)}
+.acts{max-width:760px;width:100%;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap}
+.sk{height:14px;border-radius:7px;margin:10px 0;background:linear-gradient(90deg,var(--bd),var(--ac2),var(--bd));background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+#bar{display:flex;gap:8px;padding:8px 10px;background:var(--pn);border-top:1px solid var(--bd)}
+#q{flex:1;resize:none;border:1px solid var(--bd);border-radius:12px;padding:8px 12px;background:var(--bg);max-height:120px}
+#go{background:var(--ac);color:#fff;border:0;font-weight:700}
+#go:disabled{opacity:.5}
+.empty{max-width:560px;margin:auto;text-align:center;color:var(--mu)}
+.chip{margin:4px;border-radius:20px}
+#list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.it{display:flex;align-items:center;gap:4px;padding:6px 8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.it:hover,.it.on{background:var(--ac2);border-color:var(--bd)}
+.it div{flex:1;min-width:0;font-size:14px;line-height:1.4}
+.it small{color:var(--mu);display:block}
+.it b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it button{padding:0 6px;border:0;background:none}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+#s{border:1px solid var(--bd);border-radius:10px;padding:6px 10px;background:var(--bg)}
+dialog{border:1px solid var(--bd);border-radius:14px;background:var(--pn);color:var(--ink);max-width:440px;width:92%}
+dialog label{display:block;margin:8px 0 2px;font-size:14px;color:var(--mu)}
+dialog input,dialog select{width:100%;padding:6px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg)}
+@media(min-width:900px){#side{position:static;transform:none;width:300px;flex:none;inset:auto}#mb{display:none}}
+@media print{#side,header,#bar,.acts{display:none!important}body{display:block;background:#fff;color:#000}#msgs{overflow:visible}.b{border:0;background:#fff;color:#000;max-width:none}}
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="row"><button id="nw" style="flex:1">+ नई चैट</button><button id="cl" class="x">✕</button></div>
+  <input id="s" placeholder="हिस्ट्री / टैग में खोजें" type="search">
+  <div id="list"></div>
+  <div class="row">
+    <button id="ej">JSON निर्यात</button><button id="ed">Word</button><button id="ep">PDF</button><button id="im">आयात</button>
+  </div>
+  <input type="file" id="fi" accept=".json" hidden>
+</aside>
+<div id="main">
+  <header>
+    <button id="mb">☰</button>
+    <h1 id="title">MA Teacher Chat</h1>
+    <select id="mode" aria-label="मोड"><option value="simple">सरल हिंदी</option><option value="ma" selected>MA स्तर</option><option value="exam">परीक्षा उत्तर</option></select>
+    <button id="tg" title="टैग">🏷</button><button id="th" title="थीम">◐</button><button id="st" title="सेटिंग">⚙</button>
+  </header>
+  <div id="msgs"></div>
+  <div id="bar"><textarea id="q" rows="1" placeholder="कोई भी विषय पूछिए… (जैसे: Locke का सामाजिक अनुबंध)"></textarea><button id="go">भेजें</button></div>
+</div>
+<dialog id="dlg">
+  <h3 style="margin:0 0 6px">सेटिंग</h3>
+  <label>AI सेवा</label><select id="prov"><option value="gemini">Google Gemini (मुफ़्त)</option><option value="groq">Groq (विकल्प)</option></select>
+  <label>Gemini API Key</label><input id="gk" type="password" autocomplete="off">
+  <label>Groq API Key</label><input id="qk" type="password" autocomplete="off">
+  <p style="font-size:13px;color:var(--mu)">Key सिर्फ़ आपके ब्राउज़र (localStorage) में रहती है।</p>
+  <div class="row"><button id="sv" style="background:var(--ac);color:#fff;border:0">सहेजें</button><button id="cx">बंद करें</button></div>
+</dialog>
+<script>
+const GEM='gemini-2.0-flash', GROQ='llama-3.3-70b-versatile';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cfg=()=>{try{return JSON.parse(localStorage.getItem('mat_cfg'))||{}}catch{return{}}};
+
+/* ---------- IndexedDB ---------- */
+const dbp=new Promise((ok,no)=>{const r=indexedDB.open('ma-teacher',1);
+ r.onupgradeneeded=()=>{r.result.createObjectStore('chats',{keyPath:'id'});r.result.createObjectStore('cache',{keyPath:'q'})};
+ r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=async(st,m,fn)=>{const db=await dbp;return new Promise((ok,no)=>{const t=db.transaction(st,m),q=fn(t.objectStore(st));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})};
+const put=(st,v)=>tx(st,'readwrite',s=>s.put(v)), all=st=>tx(st,'readonly',s=>s.getAll()),
+      get=(st,k)=>tx(st,'readonly',s=>s.get(k)), del=(st,k)=>tx(st,'readwrite',s=>s.delete(k));
+
+/* ---------- Markdown (small) ---------- */
+function md(s){
+ const inl=x=>x.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>');
+ let o='',m='';const set=n=>{if(m===n)return;o+=m=='ul'?'</ul>':m=='tb'?'</tbody></table></div>':'';if(n=='ul')o+='<ul>';m=n};
+ for(const raw of esc(s).split('\n')){const l=raw.trim();
+  if(l[0]=='|'){ if(/^\|[\s:|-]+\|?$/.test(l))continue;
+   const c=l.replace(/^\||\|$/g,'').split('|').map(x=>inl(x.trim()));
+   if(m!='tb'){set('tb');o+='<div class=tw><table><thead><tr>'+c.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'}
+   else o+='<tr>'+c.map(x=>'<td>'+x+'</td>').join('')+'</tr>';continue}
+  if(/^[-*•] /.test(l)){set('ul');o+='<li>'+inl(l.slice(2))+'</li>';continue}
+  set('');
+  const h=l.match(/^(#{1,4})\s+(.*)/);
+  if(h)o+='<h3>'+inl(h[2])+'</h3>';else if(l)o+='<p>'+inl(l)+'</p>'}
+ set('');return o}
+
+/* ---------- Sources ---------- */
+async function fetchSources(q){
+ q=q.slice(0,90);const c=await get('cache',q);
+ if(c&&Date.now()-c.at<6048e5)return c.data;
+ const J=u=>fetch(u).then(r=>r.json()).catch(()=>null), E=encodeURIComponent(q);
+ const wp=l=>J(`https://${l}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${E}&gsrlimit=2&prop=extracts|info&exintro=1&explaintext=1&exchars=2000&exlimit=max&inprop=url&format=json&origin=*`);
+ const [h,e,w,o]=await Promise.all([wp('hi'),wp('en'),
+  J(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${E}&language=en&limit=2&format=json&origin=*`),
+  J(`https://openlibrary.org/search.json?q=${E}&limit=3&fields=title,author_name,first_publish_year,key`)]);
+ const out=[];
+ for(const [r,n] of [[h,'Wikipedia (हिंदी)'],[e,'Wikipedia (English)']])
+  Object.values(r?.query?.pages||{}).sort((a,b)=>a.index-b.index).forEach(p=>p.extract&&out.push({name:n,title:p.title,url:p.fullurl,text:p.extract}));
+ (w?.search||[]).forEach(x=>out.push({name:'Wikidata',title:x.label,url:x.concepturi,text:x.description||''}));
+ (o?.docs||[]).forEach(d=>out.push({name:'Open Library',title:d.title,url:'https://openlibrary.org'+d.key,text:`लेखक: ${(d.author_name||[]).join(', ')}; पहला प्रकाशन: ${d.first_publish_year||'?'}`}));
+ if(out.length)put('cache',{q,at:Date.now(),data:out});
+ return out}
+
+/* ---------- LLM (streaming) ---------- */
+const SYS=`आप M.A. (राजनीति विज्ञान व सामाजिक विज्ञान) के अनुभवी शिक्षक हैं। उत्तर सरल हिंदी (देवनागरी) में दें; तकनीकी शब्द English में कोष्ठक में लिखें। केवल दिए गए स्रोत-पाठ और सुप्रसिद्ध तथ्यों के आधार पर उत्तर दें। कोई लेखक, पुस्तक, तारीख, उद्धरण या लिंक अपने मन से न गढ़ें; अनिश्चित हो तो "पुष्टि करें" लिखें। स्रोत का हवाला [1], [2] रूप में दें।
+नए विषय के पहले उत्तर में ये 6 भाग ## शीर्षकों के साथ दें: ## (क) 2 पंक्ति का आसान सारांश ## (ख) विस्तृत M.A.-स्तर व्याख्या ## (ग) मुख्य शब्द तालिका (Markdown table: English | हिंदी | अर्थ) ## (घ) विचारक / सिद्धांत / तिथियाँ ## (ङ) परीक्षा के 5 संभावित प्रश्न ## (च) 150 शब्द के पुनरावृत्ति नोट्स। फ़ॉलो-अप प्रश्न पर केवल सीधा, संदर्भ के अनुसार उत्तर दें।`;
+const MODE={simple:'मोड: सरल हिंदी — बहुत आसान भाषा, छोटे वाक्य, रोज़मर्रा के उदाहरण; भाग (ख) 300 शब्द तक।',
+ ma:'मोड: M.A. स्तर — गहन विश्लेषण, सिद्धांत, आलोचना और विद्वानों के मत; भाग (ख) 600-900 शब्द।',
+ exam:'मोड: परीक्षा उत्तर (12+ पेज हस्तलिखित असाइनमेंट शैली) — भाग (ख) कम से कम 3000 शब्द: भूमिका, कई शीर्षक-उपशीर्षक, तर्क, उदाहरण, आलोचनात्मक मूल्यांकन, निष्कर्ष।'};
+
+async function llm(msgs,sys,tok){
+ const s=cfg(),g=s.prov!=='groq',key=g?s.gk:s.qk;
+ if(!key)throw new Error('NOKEY');
+ const r=g?await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEM}:streamGenerateContent?alt=sse&key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(m=>({role:m.r=='u'?'user':'model',parts:[{text:m.t}]})),generationConfig:{temperature:.4,maxOutputTokens:8192}})})
+  :await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
+   body:JSON.stringify({model:GROQ,stream:true,temperature:.4,max_tokens:8000,messages:[{role:'system',content:sys},...msgs.map(m=>({role:m.r=='u'?'user':'assistant',content:m.t}))]})});
+ if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,150));
+ const rd=r.body.getReader(),dc=new TextDecoder();let buf='';
+ for(;;){const {done,value}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});
+  const ls=buf.split('\n');buf=ls.pop();
+  for(const l of ls){if(!l.startsWith('data:')||l.includes('[DONE]'))continue;
+   try{const j=JSON.parse(l.slice(5));tok(g?j.candidates?.[0]?.content?.parts?.[0]?.text:j.choices?.[0]?.delta?.content)}catch{}}}
+ function tok(t){if(t)ontok(t)}}
+let ontok=()=>{};
+
+/* ---------- State & UI ---------- */
+let chats=[],cur=null,busy=false;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const save=c=>put('chats',c);
+const srcHtml=a=>a?.length?`<details class=src><summary>स्रोत (${a.length})</summary><ol>${a.map(x=>`<li><a href="${esc(x.url||'#')}" target=_blank rel=noopener>${esc(x.title)}</a> — ${esc(x.name)}</li>`).join('')}</ol></details>`:'';
+const body=m=>m.t?md(m.t)+srcHtml(m.src):'<div class=sk></div><div class=sk style="width:80%"></div><div class=sk style="width:60%"></div>';
+
+function render(){
+ const box=$('#msgs');$('#title').textContent=cur?cur.title:'MA Teacher Chat';
+ if(!cur||!cur.msgs.length){box.innerHTML=`<div class=empty><h2>नमस्ते! कौन-सा विषय समझना है?</h2><p>हर उत्तर आपकी हिस्ट्री में हमेशा के लिए सहेजा जाता है।</p>${['Comparative Politics क्या है?','Locke का सामाजिक अनुबंध सिद्धांत','भारतीय संविधान का निर्माण'].map(x=>`<button class=chip data-q="${x}">${x}</button>`).join('')}</div>`;return}
+ box.innerHTML=cur.msgs.map((m,i)=>m.r=='u'?`<div class="b u">${esc(m.t)}</div>`:`<div class="b a">${body(m)}</div>`).join('')+
+  (busy||cur.msgs.at(-1).r!='a'?'':'<div class=acts><button data-q="@इसे और सरल हिंदी में, छोटे उदाहरणों के साथ समझाइए">🔹 और सरल समझाइए</button><button data-q="@इसे और गहराई से, विद्वानों के मत और आलोचना के साथ समझाइए">🔸 और गहराई से</button></div>');
+ box.scrollTop=box.scrollHeight}
+
+async function send(text){
+ text=text.trim();if(!text||busy)return;
+ const follow=text[0]=='@';if(follow)text=text.slice(1);
+ busy=true;$('#go').disabled=true;
+ if(!cur){cur={id:uid(),title:text.slice(0,60),tags:(text.match(/POLS\s?\d+/i)||[]).map(t=>t.toUpperCase().replace(' ','')),pinned:false,date:new Date().toISOString(),mode:$('#mode').value,sources:[],msgs:[]};chats.unshift(cur)}
+ cur.mode=$('#mode').value;
+ cur.msgs.push({r:'u',t:text});const am={r:'a',t:'',src:[]};cur.msgs.push(am);render();
+ let srcs=cur.sources;
+ if(!follow){try{srcs=await fetchSources(text)}catch{srcs=[]}am.src=srcs;cur.sources=[...new Map([...cur.sources,...srcs].map(x=>[x.url,x])).values()]}
+ else am.src=[];
+ const ctx=srcs.map((s,i)=>`[${i+1}] ${s.name}: ${s.title}\n${s.text}`).join('\n\n').slice(0,9000);
+ const hist=cur.msgs.slice(0,-1).map((m,i,a)=>i==a.length-1?{r:'u',t:`स्रोत-पाठ:\n${ctx||'(कोई स्रोत नहीं मिला)'}\n\nप्रश्न: ${m.t}`}:m);
+ let pend=0;const live=()=>{pend=0;const el=$('#msgs').querySelector('.b.a:last-child');if(el){el.innerHTML=body(am);$('#msgs').scrollTop=1e9}};
+ ontok=t=>{am.t+=t;if(!pend)pend=requestAnimationFrame(live)};
+ try{await llm(hist,SYS+'\n'+MODE[cur.mode]);if(!am.t)throw new Error('खाली उत्तर')}
+ catch(e){const fb=srcs.filter(s=>s.name.startsWith('Wikipedia')).slice(0,2).map(s=>`### ${s.title}\n${s.text}`).join('\n\n');
+  const why=e.message=='NOKEY'?'⚙ सेटिंग में Gemini/Groq की API Key डालिए तब AI शिक्षक पूरा उत्तर देगा।':'AI सेवा से उत्तर नहीं मिला ('+e.message+'). इंटरनेट/Key जाँचकर फिर कोशिश करें।';
+  am.t=(am.t?am.t+'\n\n':'')+'**⚠️ '+why+'**\n\n'+(fb||'कोई स्रोत भी नहीं मिला (ऑफ़लाइन हो सकते हैं)।')}
+ busy=false;$('#go').disabled=false;await save(cur);render();list()}
+
+/* ---------- History ---------- */
+function list(){
+ const f=$('#s').value.toLowerCase();
+ const rows=chats.filter(c=>!f||(c.title+c.tags.join(' ')+c.msgs.map(m=>m.t).join(' ')).toLowerCase().includes(f))
+  .sort((a,b)=>b.pinned-a.pinned||b.date.localeCompare(a.date));
+ $('#list').innerHTML=rows.map(c=>`<div class="it${cur&&cur.id==c.id?' on':''}" data-id="${c.id}"><div><b>${esc(c.title)}</b><small>${new Date(c.date).toLocaleDateString('hi-IN')} ${c.tags.map(t=>'#'+esc(t)).join(' ')}</small></div><button data-pin="${c.id}">${c.pinned?'★':'☆'}</button><button data-del="${c.id}">🗑</button></div>`).join('')||'<p style="color:var(--mu);font-size:14px">अभी कोई हिस्ट्री नहीं।</p>'}
+const dl=(name,data,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()};
+
+/* ---------- Events ---------- */
+const side=$('#side');
+$('#mb').onclick=()=>side.classList.add('open');$('#cl').onclick=()=>side.classList.remove('open');
+$('#nw').onclick=()=>{cur=null;render();list();side.classList.remove('open')};
+$('#go').onclick=()=>{const q=$('#q');send(q.value);q.value=''};
+$('#q').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&innerWidth>700){e.preventDefault();$('#go').click()}};
+$('#msgs').onclick=e=>{const b=e.target.closest('[data-q]');if(b)send(b.dataset.q)};
+let dt;$('#s').oninput=()=>{clearTimeout(dt);dt=setTimeout(list,200)};
+$('#list').onclick=async e=>{
+ const p=e.target.closest('[data-pin]'),d=e.target.closest('[data-del]'),i=e.target.closest('.it');
+ if(p){const c=chats.find(x=>x.id==p.dataset.pin);c.pinned=!c.pinned;await save(c);list()}
+ else if(d){if(confirm('यह चैट हमेशा के लिए हटाएँ?')){await del('chats',d.dataset.del);chats=chats.filter(x=>x.id!=d.dataset.del);if(cur&&cur.id==d.dataset.del)cur=null;render();list()}}
+ else if(i){cur=chats.find(x=>x.id==i.dataset.id);if(cur.mode)$('#mode').value=cur.mode;render();list();side.classList.remove('open')}};
+$('#tg').onclick=async()=>{if(!cur)return;const t=prompt('टैग (कॉमा से अलग), जैसे POLS102, Comparative Politics',cur.tags.join(', '));
+ if(t!==null){cur.tags=t.split(',').map(x=>x.trim()).filter(Boolean);await save(cur);list()}};
+$('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme=='dark'?'light':'dark';d.dataset.theme=n;localStorage.setItem('mat_theme',n)};
+document.documentElement.dataset.theme=localStorage.getItem('mat_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+$('#st').onclick=()=>{const s=cfg();$('#prov').value=s.prov||'gemini';$('#gk').value=s.gk||'';$('#qk').value=s.qk||'';$('#dlg').showModal()};
+$('#cx').onclick=()=>$('#dlg').close();
+$('#sv').onclick=()=>{localStorage.setItem('mat_cfg',JSON.stringify({prov:$('#prov').value,gk:$('#gk').value.trim(),qk:$('#qk').value.trim()}));$('#dlg').close()};
+$('#ej').onclick=()=>dl('ma-teacher-backup.json',JSON.stringify({app:'ma-teacher',exported:new Date().toISOString(),chats},null,1),'application/json');
+$('#ed').onclick=()=>dl('ma-teacher.doc','<html><head><meta charset="utf-8"></head><body style="font-family:Mangal,Arial">'+chats.map(c=>`<h2>${esc(c.title)}</h2><p>${new Date(c.date).toLocaleDateString('hi-IN')} ${esc(c.tags.join(', '))}</p>`+c.msgs.map(m=>m.r=='u'?`<h3>प्रश्न: ${esc(m.t)}</h3>`:md(m.t)+srcHtml(m.src)).join('')).join('<hr>')+'</body></html>','application/msword');
+$('#ep').onclick=()=>{if(!cur)return alert('पहले कोई चैट खोलिए।');print()};
+$('#im').onclick=()=>$('#fi').click();
+$('#fi').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());
+ for(const c of (Array.isArray(j)?j:j.chats)){if(c.id&&c.msgs){await save(c)}}
+ chats=await all('chats');list();alert('आयात पूरा हुआ।')}catch{alert('फ़ाइल सही JSON नहीं है।')}e.target.value=''};
+
+(async()=>{chats=await all('chats');render();list();
+ if(!cfg().gk&&!cfg().qk)setTimeout(()=>$('#st').click(),400);
+ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+</script>
+</body>
+</html>
